@@ -3,6 +3,10 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
+use App\Events\NuevoMensajeForo;
+
+use App\Http\Controllers\ForoController;
+
 /*
 |--------------------------------------------------------------------------
 | API Routes
@@ -17,3 +21,13 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
+
+
+Route::get('/probar-socket', function () {
+    // Disparamos el evento con datos falsos
+    event(new NuevoMensajeForo('Vecino 101', '¡Hola a todos! ¿Alguien ha visto mi gato?'));
+    return 'Evento enviado al socket!';
+});
+
+
+Route::post('/enviar-mensaje-foro', [ForoController::class, 'enviarMensaje']);
