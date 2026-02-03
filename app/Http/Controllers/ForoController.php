@@ -20,14 +20,14 @@ class ForoController extends Controller
         $nuevoMensaje = Mensaje::create([
             'remitente' => 1,
             'destinatario' => 2,
-            'id_depaa' => 1,     // <--- CAMBIADO A MINÚSCULAS
-            'id_depab' => 1,     // <--- CAMBIADO A MINÚSCULAS
+            'id_depaa' => 1,     
+            'id_depab' => 1,     
             'mensaje' => $request->mensaje,
             'fecha' => Carbon::now()
         ]);
 
         // 3. Emitimos el evento al WebSocket
-        // Enviamos el nombre "Juan" y el mensaje real
+        
         event(new NuevoMensajeForo('Juan Pérez', $nuevoMensaje->mensaje));
 
         return response()->json(['status' => 'Mensaje enviado!', 'data' => $nuevoMensaje]);

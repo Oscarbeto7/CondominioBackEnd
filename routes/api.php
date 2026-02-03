@@ -31,3 +31,23 @@ Route::get('/probar-socket', function () {
 
 
 Route::post('/enviar-mensaje-foro', [ForoController::class, 'enviarMensaje']);
+
+use App\Events\NuevaNotificacion;
+
+Route::get('/probar-notificacion/{tipo}', function ($tipo) {
+    switch ($tipo) {
+        case 'multa':
+            event(new NuevaNotificacion('multa', '¡Nueva Multa!', 'Se ha registrado una multa por $500.00 en tu departamento.', '/multas'));
+            break;
+        case 'asamblea':
+            event(new NuevaNotificacion('asamblea', 'Asamblea Extraordinaria', 'Recordatorio: Asamblea de vecinos este viernes a las 8:00 PM.', '/asambleas'));
+            break;
+        case 'pago':
+            event(new NuevaNotificacion('pago', 'Pago Atrasado', 'Tu pago de mantenimiento de Enero está vencido.', '/pagos'));
+            break;
+        case 'mensaje':
+            event(new NuevaNotificacion('mensaje', 'Nuevo Mensaje Privado', 'La administración te ha enviado un mensaje.', '/foro'));
+            break;
+    }
+    return "Notificación de tipo [$tipo] enviada al WebSocket.";
+});
