@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "6dc9dff5a098a492b897b77fa505b2a2",
+    "content-hash": "cae6a642bdc1ebed963474d67f7ad07c",
     "packages": [
         {
             "name": "beyondcode/laravel-websockets",

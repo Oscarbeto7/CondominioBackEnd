@@ -7,6 +7,7 @@ use App\Events\NuevoMensajeForo;
 
 use App\Http\Controllers\ForoController;
 
+use App\Http\Controllers\AuthController; 
 /*
 |--------------------------------------------------------------------------
 | API Routes
@@ -51,3 +52,8 @@ Route::get('/probar-notificacion/{tipo}', function ($tipo) {
     }
     return "Notificación de tipo [$tipo] enviada al WebSocket.";
 });
+
+Route::post('/registro', [AuthController::class, 'registro']);
+Route::get('/verificar-correo/{email}', [AuthController::class, 'verificarCorreo']); 
+
+Route::post('/login', [AuthController::class, 'login']);
