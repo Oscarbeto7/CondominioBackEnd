@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use App\Models\Usuario;
 use App\Mail\VerificarCorreo;
+use App\Mail\RecuperarPassword;
 
 class AuthController extends Controller
 {
@@ -78,6 +79,7 @@ class AuthController extends Controller
 
         return response()->json(['mensaje' => 'Correo verificado exitosamente'], 200);
     }
+
     public function login(Request $request)
     {
         // 1. Validar lo que envía el usuario
@@ -113,5 +115,72 @@ class AuthController extends Controller
                 'rol' => $usuario->rol
             ]
         ], 200);
+
+        
     }
+
+    public function enviarCodigoRecuperacion(Request $request)
+    {
+        // 1. Validar que nos manden un correo
+        $request->validate([
+            'email' => 'required|email'
+        ]);
+
+        // 2. Buscar al usuario
+        $usuario = Usuario::where('email', $request->email)->first();
+
+        if (!$usuario) {
+            return response()->json(['error' => 'No encontramos ninguna cuenta con ese correo.'], 404);
+        }
+
+        // 3. Generar un código aleatorio de 6 dígitos
+        $codigo = rand(100000, 999999);
+
+        // 4. Guardar el código y la hora de expiración
+        $usuario->codigo_recuperacion = $codigo;
+        $usuario->codigo_expira_at = now()->addMinutes(15);
+        $usuario->save();
+
+        // 5. Enviar el correo con el código
+        Mail::to($usuario->email)->send(new RecuperarPassword($codigo));
+
+        return response()->json([
+            'mensaje' => 'Te hemos enviado un código de 6 dígitos a tu correo.'
+        ], 200);
+    }
+
+    public function restablecerPassword(Request $request)
+    {
+        // 1. Validar que nos manden los 3 datos necesarios
+        $request->validate([
+            'email' => 'required|email',
+            'codigo' => 'required|string',
+            'nueva_pass' => 'required|string|min:6'
+        ]);
+
+        $usuario = Usuario::where('email', $request->email)->first();
+
+        if (!$usuario) {
+            return response()->json(['error' => 'Usuario no encontrado.'], 404);
+        }
+
+        // 2. Verificar que el código sea correcto
+        if ($usuario->codigo_recuperacion !== $request->codigo) {
+            return response()->json(['error' => 'El código es incorrecto.'], 400);
+        }
+
+        // 3. Verificar que el código no haya expirado
+        if (now()->greaterThan($usuario->codigo_expira_at)) {
+            return response()->json(['error' => 'El código ha expirado. Solicita uno nuevo.'], 400);
+        }
+
+        // 4.Cambiamos la contraseña y limpiamos el código para que no se reause
+        $usuario->pass = Hash::make($request->nueva_pass);
+        $usuario->codigo_recuperacion = null;
+        $usuario->codigo_expira_at = null;
+        $usuario->save();
+
+        return response()->json(['mensaje' => 'Contraseña actualizada exitosamente.'], 200);
+    }
+
 }

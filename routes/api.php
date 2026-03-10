@@ -57,3 +57,12 @@ Route::post('/registro', [AuthController::class, 'registro']);
 Route::get('/verificar-correo/{email}', [AuthController::class, 'verificarCorreo']); 
 
 Route::post('/login', [AuthController::class, 'login']);
+
+Route::post('/recuperar-password', [AuthController::class, 'enviarCodigoRecuperacion']);
+
+Route::post('/restablecer-password', [AuthController::class, 'restablecerPassword']);
+
+
+
+
+

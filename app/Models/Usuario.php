@@ -19,7 +19,9 @@ class Usuario extends Authenticatable
         'email',
         'pass',
         'rol',
-        'email_verified_at'
+        'email_verified_at',
+        'codigo_recuperacion',
+        'codigo_expira_at'    
     ];
 
     protected $hidden = [
